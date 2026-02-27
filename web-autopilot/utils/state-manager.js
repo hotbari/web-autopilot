@@ -169,6 +169,43 @@ function checkDependency(phase) {
 }
 
 /**
+ * Validates required documents exist for a phase transition
+ *
+ * @param {string} phase - Phase to validate documents for
+ * @param {Object} state - Current state object
+ * @throws {Error} If required documents are missing
+ */
+function validateRequiredDocuments(phase, state) {
+  const requiredDocs = {
+    "requirements": [],
+    "architecture": ["prd", "apiSpec", "dbSchema"],
+    "implementation": ["prd", "apiSpec", "dbSchema", "techStack", "architecture"],
+    "qa": ["prd", "apiSpec", "dbSchema", "techStack", "architecture"],
+    "completion": ["prd", "apiSpec", "dbSchema", "techStack", "architecture"]
+  };
+
+  const docsToCheck = requiredDocs[phase];
+  if (!docsToCheck) {
+    return; // No document requirements for this phase
+  }
+
+  const missingDocs = [];
+  for (const docKey of docsToCheck) {
+    if (!state.documents[docKey]) {
+      missingDocs.push(docKey);
+    } else if (!fs.existsSync(state.documents[docKey])) {
+      missingDocs.push(`${docKey} (file not found: ${state.documents[docKey]})`);
+    }
+  }
+
+  if (missingDocs.length > 0) {
+    throw new Error(
+      `Cannot transition to phase "${phase}". Missing required documents: ${missingDocs.join(', ')}`
+    );
+  }
+}
+
+/**
  * Updates a phase's status
  *
  * @param {string} phase - Phase to update
@@ -192,6 +229,11 @@ function updatePhase(phase, status) {
   // Check dependency if moving to in_progress or completed
   if (status === "in_progress" || status === "completed") {
     checkDependency(phase);
+  }
+
+  // Validate required documents when transitioning to in_progress
+  if (status === "in_progress") {
+    validateRequiredDocuments(phase, state);
   }
 
   // Update phase status
@@ -304,9 +346,22 @@ function validateState(state) {
     throw new Error('state.figmaUrl must be a non-empty string');
   }
 
-  // Validate techStack (can be null or string)
-  if (state.techStack !== null && typeof state.techStack !== 'string') {
-    throw new Error('state.techStack must be null or a string');
+  // Validate techStack (can be null or object with frontend/backend/database)
+  if (state.techStack !== null) {
+    if (typeof state.techStack !== 'object' || Array.isArray(state.techStack)) {
+      throw new Error('state.techStack must be null or an object');
+    }
+
+    // Validate techStack structure
+    if (state.techStack.frontend && typeof state.techStack.frontend !== 'object') {
+      throw new Error('state.techStack.frontend must be an object');
+    }
+    if (state.techStack.backend && typeof state.techStack.backend !== 'object') {
+      throw new Error('state.techStack.backend must be an object');
+    }
+    if (state.techStack.database && typeof state.techStack.database !== 'object' && typeof state.techStack.database !== 'string') {
+      throw new Error('state.techStack.database must be an object or string');
+    }
   }
 }
 
@@ -429,6 +484,7 @@ module.exports = {
   updateDocument,
   updateTechStack,
   deactivate,
+  validateRequiredDocuments,
   VALID_PHASES,
   VALID_STATUSES,
   VALID_REVIEW_RESULTS,

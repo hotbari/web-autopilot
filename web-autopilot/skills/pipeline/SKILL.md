@@ -72,7 +72,11 @@ Figma 디자인에서 프로덕션 준비 완료 웹 서비스까지 전체 파�
   ├── docs/          # 명세 문서
   ├── frontend/      # Next.js 코드
   ├── backend/       # FastAPI 코드
-  └── state.json     # 파이프라인 상태
+```
+
+상태 파일은 중앙 위치에 저장됨:
+```
+.omc/state/web-autopilot-state.json
 ```
 
 ### Step 2: Phase 실행

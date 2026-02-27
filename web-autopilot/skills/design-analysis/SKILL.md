@@ -111,7 +111,74 @@ https://www.figma.com/file/ABC123/My-Design
 
 4. **이미지 저장** `.omc/web-projects/{service}/figma-designs/screen-{N}-{name}.png`로
 
-5. **오류 처리**: MCP를 사용할 수 없으면 수동 내보내기 안내
+5. **오류 처리 및 MCP Fallback**:
+   MCP 사용 불가 시 수동 업로드 워크플로우 실행
+
+#### MCP Fallback: 수동 Figma 이미지 업로드 워크플로우
+
+Figma MCP를 사용할 수 없는 경우, 다음 단계별 가이드로 수동 업로드:
+
+**Step 1: Figma에서 이미지 내보내기**
+
+1. Figma 파일 열기: {Figma URL}
+2. 각 화면(frame/artboard)에 대해:
+   - 화면 우클릭 → "Export" 선택
+   - 설정:
+     - Format: `PNG`
+     - Scale: `2x` (고해상도)
+     - File name: `screen-{N}-{screen-name}` (예: `screen-1-homepage`, `screen-2-login`)
+   - "Export" 클릭하여 다운로드
+
+**Step 2: 내보낸 이미지 정리**
+
+수동으로 다운로드한 PNG 파일들을 프로젝트 구조에 정렬:
+```
+다운로드 폴더/
+  ├── screen-1-homepage.png
+  ├── screen-2-login.png
+  ├── screen-3-dashboard.png
+  └── ...
+```
+
+**Step 3: 이미지 업로드 명령어**
+
+터미널에서 다음 명령어로 이미지를 올바른 경로로 이동:
+
+```bash
+# Windows (PowerShell)
+mkdir -Force ".omc\web-projects\{service-name}\figma-designs"
+Copy-Item "Downloads\screen-*.png" -Destination ".omc\web-projects\{service-name}\figma-designs\"
+
+# macOS/Linux
+mkdir -p ".omc/web-projects/{service-name}/figma-designs"
+mv ~/Downloads/screen-*.png ".omc/web-projects/{service-name}/figma-designs/"
+```
+
+**Step 4: 업로드 검증**
+
+```bash
+# 이미지 확인
+ls -la ".omc/web-projects/{service-name}/figma-designs/"
+# 예상 출력:
+# screen-1-homepage.png
+# screen-2-login.png
+# screen-3-dashboard.png
+```
+
+**Step 5: 계속 진행**
+
+모든 이미지를 업로드한 후, 다음 명령어로 design-analysis 진행:
+
+```bash
+/web-autopilot:design-analysis --manual-upload
+```
+
+또는 자동으로 계속하면 vision agent가 업로드된 이미지를 사용하여 분석합니다.
+
+**팁:**
+- 높은 해상도(2x)로 내보내야 시각적 세부사항을 정확히 분석 가능
+- 각 화면의 파일명을 명확하게 (예: `screen-1-homepage` vs `screen-1`)
+- 모든 주요 화면을 포함해야 완전한 design-analysis 생성 가능
 
 ---
 

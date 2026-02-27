@@ -166,10 +166,10 @@ npx create-next-app@latest projects/{service}-frontend \
 
 ```bash
 cd projects/{service}-frontend
-npx shadcn-ui@latest init  # Style: Default, CSS variables: Yes
+npx shadcn@latest init  # Style: Default, CSS variables: Yes
 
 # Install base components
-npx shadcn-ui@latest add button input card dialog form dropdown-menu toast
+npx shadcn@latest add button input card dialog form dropdown-menu toast
 ```
 
 ### Step 3: Design Token

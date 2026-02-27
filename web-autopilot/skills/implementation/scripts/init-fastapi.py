@@ -138,7 +138,9 @@ pre-commit==3.6.0
 
     # Create core/config.py
     info("Creating configuration files...")
-    config_content = f"""from pydantic_settings import BaseSettings
+    config_content = f"""import os
+import secrets
+from pydantic_settings import BaseSettings
 from typing import Optional
 
 
@@ -154,10 +156,10 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
 
     # Database
-    DATABASE_URL: str = "postgresql://user:password@localhost:5432/{package_name}"
+    DATABASE_URL: str = "postgresql://${{DB_USER}}:${{DB_PASSWORD}}@localhost:5432/${{DB_NAME}}"
 
     # Security
-    SECRET_KEY: str = "your-secret-key-change-in-production"
+    SECRET_KEY: str = os.environ.get("SECRET_KEY") or secrets.token_urlsafe(32)
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
@@ -495,9 +497,14 @@ APP_VERSION=1.0.0
 DEBUG=true
 
 # Database
-DATABASE_URL=postgresql://user:password@localhost:5432/{package_name}
+# Replace with your actual database credentials
+DB_USER=your_db_user
+DB_PASSWORD=your_db_password
+DB_NAME={package_name}
+DATABASE_URL=postgresql://${{DB_USER}}:${{DB_PASSWORD}}@localhost:5432/${{DB_NAME}}
 
 # Security
+# Generate a secure key: python -c "import secrets; print(secrets.token_urlsafe(32))"
 SECRET_KEY=your-secret-key-change-in-production
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
@@ -568,7 +575,8 @@ Thumbs.db
     alembic_ini_content = f"""[alembic]
 script_location = alembic
 prepend_sys_path = .
-sqlalchemy.url = postgresql://user:password@localhost:5432/{package_name}
+# Database URL will be read from config.py settings at runtime
+# sqlalchemy.url = postgresql://${{DB_USER}}:${{DB_PASSWORD}}@localhost:5432/${{DB_NAME}}
 
 [loggers]
 keys = root,sqlalchemy,alembic
